@@ -40,7 +40,9 @@ pub fn study_panel(props: &StudyPanelProps) -> Html {
                 }
                 if event.key() == "Tab" {
                     if let Some(element) = key_panel.cast::<Element>() {
-                        if let Ok(controls) = element.query_selector_all("button, input, summary") {
+                        if let Ok(controls) =
+                            element.query_selector_all("button, input, summary, a[href]")
+                        {
                             let first = controls.item(0);
                             let last = controls.item(controls.length().saturating_sub(1));
                             let active = key_document.active_element().map(web_sys::Node::from);

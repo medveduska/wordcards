@@ -1281,6 +1281,7 @@ pub fn app() -> Html {
                     key={format!("{}:{}:{:?}", *current_dataset, *current_index, current_card)}
                     mode={*study_mode}
                     card_text={current_card_content.map(|(text, _)| text.to_string())}
+                    word={current_card.map(|card| card.word.clone())}
                     card_formatting={current_card_content.map(|(_, formatting)| formatting.clone()).unwrap_or_default()}
                     example_sentence={current_card.and_then(|card| card.example_sentence.clone())}
                     example_formatting={current_card.map(|card| card.formatting.example_sentence.clone()).unwrap_or_default()}

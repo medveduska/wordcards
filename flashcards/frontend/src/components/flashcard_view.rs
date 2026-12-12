@@ -9,6 +9,7 @@ use crate::model::StudyMode;
 pub struct FlashcardViewProps {
     pub mode: StudyMode,
     pub card_text: Option<String>,
+    pub word: Option<String>,
     pub example_sentence: Option<String>,
     pub card_formatting: CellFormatting,
     pub example_formatting: CellFormatting,
@@ -37,6 +38,8 @@ pub fn flashcard_view(props: &FlashcardViewProps) -> Html {
     let card_style = props.card_formatting.css_variables();
     let card_content = html! { <span class="flashcard-text">{colored_text(&card_text, &props.card_formatting)}</span> };
     let feedback_classes = classes!("exercise-feedback", props.exercise_feedback_class);
+    let write_hanzi_url =
+        option_env!("WORDCARDS_WRITE_HANZI_URL").unwrap_or("https://hanzi.chinesewithbaiba.eu/");
 
     let exercise_section = if props.mode == StudyMode::Exercise {
         html! {
@@ -79,6 +82,16 @@ pub fn flashcard_view(props: &FlashcardViewProps) -> Html {
                 </div>
             }
 
+            if let Some(word) = props.word.as_deref().map(str::trim).filter(|word| !word.is_empty()) {
+                <div class="flashcard-actions">
+                    <a class="btn btn-secondary practice-writing"
+                        href={format!("{write_hanzi_url}?word={}", js_sys::encode_uri_component(word))}
+                        target="_blank" rel="noopener noreferrer" aria-label="Practice writing (opens in a new tab)">
+                        {"Practice writing"}
+                    </a>
+                </div>
+            }
+
             if let Some(sentence) = props.example_sentence.as_ref().filter(|sentence| !sentence.trim().is_empty()) {
                 <details class="example-sentence" style={props.example_formatting.css_variables()}>
                     <summary>{"Example sentence"}</summary>
@@ -89,10 +102,12 @@ pub fn flashcard_view(props: &FlashcardViewProps) -> Html {
             {exercise_section}
 
             <div class="flashcard-actions">
-                <button class="btn btn-secondary" onclick={props.on_prev.clone()}>{"<- Prev"}</button>
+                <div class="flashcard-navigation" role="group" aria-label="Flashcard navigation">
+                    <button class="btn btn-secondary" onclick={props.on_prev.clone()}>{"<- Prev"}</button>
+                    <button class="btn btn-secondary" onclick={props.on_next.clone()}>{"Next ->"}</button>
+                </div>
                 <button class="btn btn-primary" onclick={props.on_mark_known.clone()}>{"Mark as Known"}</button>
                 <button class="btn btn-danger" onclick={props.on_delete.clone()}>{"Delete"}</button>
-                <button class="btn btn-secondary" onclick={props.on_next.clone()}>{"Next ->"}</button>
             </div>
         </>
     }

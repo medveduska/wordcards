@@ -652,6 +652,12 @@ body {
     margin-top: 12px;
 }
 
+.flashcard-navigation {
+    display: flex;
+    gap: 8px;
+    white-space: nowrap;
+}
+
 .unknown-panel {
     padding-bottom: 22px;
 }
@@ -792,6 +798,10 @@ body:has(.study-expanded) {
     background: var(--surface-soft);
     color: var(--text-primary);
     border-color: var(--control-border);
+}
+
+.practice-writing {
+    text-decoration: none;
 }
 
 .btn-muted {
@@ -1056,7 +1066,7 @@ body:has(.study-expanded) {
     }
 
     .toolbar-actions .btn,
-    .flashcard-actions .btn,
+    .flashcard-actions > .btn,
     .form-actions .btn {
         width: min(100%, 320px);
     }
