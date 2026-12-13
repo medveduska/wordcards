@@ -1,6 +1,8 @@
 use web_sys::{Event, HtmlInputElement, MouseEvent};
 use yew::prelude::*;
 
+use crate::demo_wordset;
+
 #[derive(Properties, PartialEq)]
 pub struct WordsetImportProps {
     pub on_file_select: Callback<Event>,
@@ -58,6 +60,7 @@ pub fn wordset_import(props: &WordsetImportProps) -> Html {
             </div>
             <details class="wordset-file-guide">
                 <summary>{"How should I arrange my file?"}</summary>
+                <p><a href={demo_wordset::WORKBOOK} download={demo_wordset::WORKBOOK}>{"Download the self-introduction example XLSX"}</a></p>
                 <p>{"Put one word on each row, in this column order:"}</p>
                 <ol class="wordset-column-guide">
                     <li><strong>{"Word"}</strong><span>{"Required"}</span></li>

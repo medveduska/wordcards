@@ -483,6 +483,12 @@ body {
     margin: 12px 0;
 }
 
+.wordset-file-guide a,
+.wordset-import-note a {
+    color: var(--accent-strong);
+    text-underline-offset: 0.15em;
+}
+
 .wordset-column-guide {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -19,6 +19,7 @@ use crate::components::help_panel::HelpPanel;
 use crate::components::known_cards_table::KnownCardsTable;
 use crate::components::study_panel::StudyPanel;
 use crate::components::study_toolbar::StudyToolbar;
+use crate::demo_wordset::initial_library;
 use crate::export_io::ExportFormat;
 use crate::formatting::CellFormatting;
 use crate::import_io::ImportFormat;
@@ -113,38 +114,12 @@ fn normalized_restore_state(mut state: PersistedState) -> PersistedState {
 
 #[function_component(App)]
 pub fn app() -> Html {
-    let persisted = load_persisted_state();
-
-    let flashcards = use_state(|| {
-        persisted
-            .as_ref()
-            .map(|state| state.flashcards.clone())
-            .unwrap_or_default()
-    });
-    let known_cards = use_state(|| {
-        persisted
-            .as_ref()
-            .map(|state| state.known_cards.clone())
-            .unwrap_or_default()
-    });
-    let current_index = use_state(|| {
-        persisted
-            .as_ref()
-            .map(|state| state.current_index)
-            .unwrap_or(0)
-    });
-    let stage = use_state(|| {
-        persisted
-            .as_ref()
-            .map(|state| state.stage)
-            .unwrap_or_default()
-    });
-    let direction = use_state(|| {
-        persisted
-            .as_ref()
-            .map(|state| state.direction)
-            .unwrap_or_default()
-    });
+    let (persisted, datasets) = initial_library(load_persisted_state(), load_datasets());
+    let flashcards = use_state(|| persisted.flashcards);
+    let known_cards = use_state(|| persisted.known_cards);
+    let current_index = use_state(|| persisted.current_index);
+    let stage = use_state(|| persisted.stage);
+    let direction = use_state(|| persisted.direction);
     let reader_handle = use_state(|| None::<FileReader>);
     let import_reader_handle = use_mut_ref(|| None::<FileReader>);
     let import_status_message = use_state(|| None::<String>);
@@ -152,13 +127,7 @@ pub fn app() -> Html {
     let export_status_message = use_state(|| None::<String>);
     let export_status_is_error = use_state(|| false);
 
-    let datasets = load_datasets();
-    let current_dataset = use_state(|| {
-        persisted
-            .as_ref()
-            .map(|state| state.current_dataset.clone())
-            .unwrap_or_default()
-    });
+    let current_dataset = use_state(|| persisted.current_dataset);
     let datasets_list = use_state(move || datasets);
     let new_dataset_name = use_state(String::new);
     let show_dataset_input = use_state(|| false);

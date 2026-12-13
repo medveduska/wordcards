@@ -2,6 +2,7 @@ mod app;
 mod backup_io;
 mod components;
 mod csv_io;
+mod demo_wordset;
 mod export_io;
 mod formatting;
 mod import_io;

@@ -2,6 +2,7 @@ use web_sys::{Event, InputEvent, MouseEvent, SubmitEvent};
 use yew::prelude::*;
 
 use crate::components::wordset_import::WordsetImport;
+use crate::demo_wordset;
 use crate::export_io::ExportFormat;
 use crate::model::Dataset;
 
@@ -196,7 +197,14 @@ pub fn dataset_panel(props: &DatasetPanelProps) -> Html {
                             <div class="wordset-workspace-actions">
                                 if !props.show_import {
                                     <button class="btn btn-primary" onclick={props.on_add_card.clone()}>{"＋ Add a card"}</button>
-                                    <p class="wordset-import-note">{"Want to import another list? Create a new wordset."}</p>
+                                    if dataset.name == demo_wordset::NAME {
+                                        <p class="wordset-import-note">
+                                            <a href={demo_wordset::WORKBOOK} download={demo_wordset::WORKBOOK}>{"Download the example XLSX"}</a>
+                                            {". Keep the headers and replace the example rows. Then choose New wordset and import your file."}
+                                        </p>
+                                    } else {
+                                        <p class="wordset-import-note">{"Want to import another list? Create a new wordset."}</p>
+                                    }
                                 }
                                 if props.show_export {
                                     <details key={format!("export-{}", dataset.name)} class="wordset-menu wordset-export-menu">

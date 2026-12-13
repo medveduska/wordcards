@@ -13,8 +13,8 @@ pub fn save_persisted_state(state: &PersistedState) {
     let _ = LocalStorage::set(STORAGE_KEY, state);
 }
 
-pub fn load_datasets() -> Vec<Dataset> {
-    LocalStorage::get(DATASETS_KEY).ok().unwrap_or_default()
+pub fn load_datasets() -> Option<Vec<Dataset>> {
+    LocalStorage::get(DATASETS_KEY).ok()
 }
 
 pub fn save_datasets(datasets: &[Dataset]) {
