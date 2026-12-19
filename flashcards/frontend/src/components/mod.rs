@@ -4,6 +4,7 @@ pub mod dataset_panel;
 pub mod flashcard_view;
 pub mod help_panel;
 pub mod known_cards_table;
+pub mod matching;
 pub mod study_panel;
 pub mod study_toolbar;
 pub mod wordset_import;

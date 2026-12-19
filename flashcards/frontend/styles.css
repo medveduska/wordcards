@@ -954,6 +954,11 @@ body:has(.study-expanded) {
     gap: 10px;
 }
 
+.exercise-controls .btn {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
 .exercise-answer-input {
     width: 100%;
 }
@@ -1315,3 +1320,127 @@ body:has(.study-expanded) {
 
 }
 
+
+.mode-picker {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 520px;
+    margin: auto;
+    border-radius: 14px;
+    padding: 4px;
+    background: var(--surface-soft);
+    border: 1px solid var(--panel-border);
+}
+
+.mode-picker .btn {
+    padding-inline: 2px;
+    font-size: clamp(.76rem, 3.4vw, .95rem);
+}
+
+.mode-picker .btn:disabled,
+.match-tile:disabled {
+    transform: none;
+    cursor: default;
+    opacity: 1;
+}
+
+.mode-picker .btn:not(:disabled) {
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+.matching {
+    width: min(100%, 900px);
+    margin: 0 auto;
+}
+
+.match-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+    font-size: .9rem;
+    color: var(--text-secondary);
+}
+
+.match-status b {
+    color: var(--accent-strong);
+}
+
+.match-status strong {
+    color: var(--danger-text);
+}
+
+.match-grid, .match-result dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(5px, 1vw, 9px);
+    text-align: center;
+}
+
+.match-grid > span, .match-result dt {
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.match-tile {
+    min-height: 44px;
+    padding: 5px;
+    background: var(--surface-solid);
+    color: var(--text-primary);
+    border-color: var(--control-border);
+    font-size: clamp(.84rem, 2.6vw, 1rem);
+    overflow-wrap: anywhere;
+}
+
+.match-tile:nth-child(3n+1) {
+    font-size: 1.3rem;
+}
+
+.match-tile:hover:enabled {
+    border-color: var(--accent);
+}
+
+.match-tile[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.match-tile.incorrect[aria-pressed="true"] {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger-text);
+}
+
+.match-tile:disabled {
+    font-size: 1rem;
+    background: var(--chip-bg);
+    border-color: transparent;
+    color: var(--success-text);
+}
+
+.match-result {
+    text-align: center;
+    padding: 24px 0;
+}
+
+.match-result dl {
+    max-width: 440px;
+    margin: 22px auto;
+}
+
+.match-result dl div {
+    padding: 14px 0;
+    background: var(--chip-bg);
+    border-radius: 12px;
+}
+
+.match-result dd {
+    margin: 4px 0 0;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--accent-strong);
+}

@@ -56,21 +56,6 @@ fn exercise_expected_answer(card: &Flashcard, direction: StudyDirection) -> Stri
     }
 }
 
-fn normalize_english(value: &str) -> String {
-    value.trim().to_lowercase()
-}
-
-fn normalize_chinese(value: &str) -> String {
-    value.trim().to_string()
-}
-
-fn is_exercise_answer_correct(input: &str, expected: &str, direction: StudyDirection) -> bool {
-    match direction {
-        StudyDirection::Normal => normalize_english(input) == normalize_english(expected),
-        StudyDirection::Reverse => normalize_chinese(input) == normalize_chinese(expected),
-    }
-}
-
 fn datasets_with_current_progress(
     datasets: &[Dataset],
     current_dataset: &str,
@@ -146,7 +131,6 @@ pub fn app() -> Html {
     let show_pinyin = use_state(|| true);
     let exercise_answer = use_state(String::new);
     let exercise_checked = use_state(|| false);
-    let exercise_is_correct = use_state(|| false);
 
     {
         let import_reader_handle = import_reader_handle.clone();
@@ -901,16 +885,13 @@ pub fn app() -> Html {
         })
     };
 
-    let toggle_study_mode = {
+    let select_study_mode = {
         let study_mode = study_mode.clone();
         let exercise_answer = exercise_answer.clone();
         let exercise_checked = exercise_checked.clone();
 
-        Callback::from(move |_: MouseEvent| {
-            study_mode.set(match *study_mode {
-                StudyMode::Reveal => StudyMode::Exercise,
-                StudyMode::Exercise => StudyMode::Reveal,
-            });
+        Callback::from(move |mode: StudyMode| {
+            study_mode.set(mode);
             exercise_answer.set(String::new());
             exercise_checked.set(false);
         })
@@ -948,23 +929,8 @@ pub fn app() -> Html {
     };
 
     let check_exercise_answer = {
-        let flashcards = flashcards.clone();
-        let current_index = current_index.clone();
-        let direction = direction.clone();
-        let exercise_answer = exercise_answer.clone();
         let exercise_checked = exercise_checked.clone();
-        let exercise_is_correct = exercise_is_correct.clone();
-
-        Callback::from(move |_| {
-            let Some(card) = flashcards.get(*current_index) else {
-                return;
-            };
-            let expected = exercise_expected_answer(card, *direction);
-            let is_correct = is_exercise_answer_correct(&exercise_answer, &expected, *direction);
-
-            exercise_is_correct.set(is_correct);
-            exercise_checked.set(true);
-        })
+        Callback::from(move |_| exercise_checked.set(true))
     };
 
     let on_exercise_keydown = {
@@ -1053,6 +1019,7 @@ pub fn app() -> Html {
             };
 
             list.push(Flashcard {
+                alternatives: Vec::new(),
                 word: (*new_word).clone(),
                 pinyin,
                 translation: (*new_translation).clone(),
@@ -1127,13 +1094,52 @@ pub fn app() -> Html {
                 *stage
             },
         ),
-        StudyMode::Exercise => display_content(card, *direction, FlashcardStage::First),
+        StudyMode::Exercise | StudyMode::Matching => {
+            display_content(card, *direction, FlashcardStage::First)
+        }
     });
 
     let expected_answer = current_card.map(|card| exercise_expected_answer(card, *direction));
 
+    let exercise_is_correct = *exercise_checked
+        && current_card
+            .is_some_and(|card| crate::answers::is_correct(card, &exercise_answer, *direction));
+    let mut alternative_action = None;
+    if *study_mode == StudyMode::Exercise
+        && *exercise_checked
+        && *direction == StudyDirection::Normal
+        && !exercise_answer.trim().is_empty()
+    {
+        if let Some(card) = current_card {
+            let saved = crate::answers::alternative_index(card, &exercise_answer);
+            if !exercise_is_correct || saved.is_some() {
+                let flashcards = flashcards.clone();
+                let index = *current_index;
+                let answer = exercise_answer.trim().to_owned();
+                let label = if saved.is_some() {
+                    format!("Forget “{answer}”")
+                } else {
+                    format!("Also accept “{answer}”")
+                };
+                alternative_action = Some((
+                    label,
+                    Callback::from(move |_: MouseEvent| {
+                        let mut cards = (*flashcards).clone();
+                        let alternatives = &mut cards[index].alternatives;
+                        if let Some(position) = saved {
+                            alternatives.remove(position);
+                        } else {
+                            alternatives.push(answer.clone());
+                        }
+                        flashcards.set(cards);
+                    }),
+                ));
+            }
+        }
+    }
+
     let exercise_feedback = if *study_mode == StudyMode::Exercise && *exercise_checked {
-        if *exercise_is_correct {
+        if exercise_is_correct {
             Some("Correct!".to_string())
         } else {
             expected_answer
@@ -1145,7 +1151,7 @@ pub fn app() -> Html {
     };
 
     let exercise_feedback_class = if *study_mode == StudyMode::Exercise && *exercise_checked {
-        Some(if *exercise_is_correct {
+        Some(if exercise_is_correct {
             "is-correct"
         } else {
             "is-incorrect"
@@ -1168,7 +1174,7 @@ pub fn app() -> Html {
                     <span>{"Language Flashcards"}</span>
                     <img class="app-logo" src="language-book.png" alt="" width="720" height="840" />
                 </h1>
-                <p class="app-subtitle">{"Build your vocabulary with cleaner practice sessions and smarter review flow."}</p>
+                <p class="app-subtitle">{"Choose a wordset to review flashcards, type answers, or match words."}</p>
                 <div class="header-actions">
                     <crate::theme::ThemeToggle />
                     <button class="btn btn-secondary btn-small" onclick={open_help}>
@@ -1221,7 +1227,7 @@ pub fn app() -> Html {
                 mode={*study_mode}
                 show_pinyin={*show_pinyin}
                 on_toggle_pinyin={toggle_pinyin}
-                on_toggle_mode={toggle_study_mode.clone()}
+                on_select_mode={select_study_mode.clone()}
                 on_toggle_direction={toggle_direction.clone()}
                 on_randomize={randomize_cards.clone()}
                 on_open_add={open_add.clone()}
@@ -1241,33 +1247,40 @@ pub fn app() -> Html {
                 on_cancel={close_add.clone()}
             />
 
-            <StudyPanel>
-                <div class="unknown-meta">
-                    { position_counter }
-                </div>
+            <StudyPanel title={study_mode.label()}>
+                if *study_mode == StudyMode::Matching {
+                    <crate::components::matching::Matching
+                        key={(*current_dataset).clone()}
+                        cards={(*flashcards).clone()} />
+                } else {
+                    <div class="unknown-meta">
+                        { position_counter }
+                    </div>
 
-                <FlashcardView
-                    key={format!("{}:{}:{:?}", *current_dataset, *current_index, current_card)}
-                    mode={*study_mode}
-                    card_text={current_card_content.map(|(text, _)| text.to_string())}
-                    word={current_card.map(|card| card.word.clone())}
-                    card_formatting={current_card_content.map(|(_, formatting)| formatting.clone()).unwrap_or_default()}
-                    example_sentence={current_card.and_then(|card| card.example_sentence.clone())}
-                    example_formatting={current_card.map(|card| card.formatting.example_sentence.clone()).unwrap_or_default()}
-                    card_state_class={exercise_feedback_class}
-                    on_card_click={on_card_click.clone()}
-                    exercise_answer={(*exercise_answer).clone()}
-                    on_exercise_input={oninput_exercise_answer.clone()}
-                    on_exercise_keydown={on_exercise_keydown.clone()}
-                    on_check_answer={check_exercise_answer.clone()}
-                    exercise_feedback={exercise_feedback}
-                    exercise_feedback_class={exercise_feedback_class}
-                    exercise_pinyin={exercise_pinyin}
-                    on_prev={prev_card.clone()}
-                    on_mark_known={mark_known.clone()}
-                    on_delete={delete_flashcard.clone()}
-                    on_next={next_card.clone()}
-                />
+                    <FlashcardView
+                        key={format!("{}:{}:{:?}", *current_dataset, *current_index, current_card)}
+                        mode={*study_mode}
+                        card_text={current_card_content.map(|(text, _)| text.to_string())}
+                        word={current_card.map(|card| card.word.clone())}
+                        card_formatting={current_card_content.map(|(_, formatting)| formatting.clone()).unwrap_or_default()}
+                        example_sentence={current_card.and_then(|card| card.example_sentence.clone())}
+                        example_formatting={current_card.map(|card| card.formatting.example_sentence.clone()).unwrap_or_default()}
+                        card_state_class={exercise_feedback_class}
+                        on_card_click={on_card_click.clone()}
+                        exercise_answer={(*exercise_answer).clone()}
+                        on_exercise_input={oninput_exercise_answer.clone()}
+                        on_exercise_keydown={on_exercise_keydown.clone()}
+                        on_check_answer={check_exercise_answer.clone()}
+                        alternative_action={alternative_action}
+                        exercise_feedback={exercise_feedback}
+                        exercise_feedback_class={exercise_feedback_class}
+                        exercise_pinyin={exercise_pinyin}
+                        on_prev={prev_card.clone()}
+                        on_mark_known={mark_known.clone()}
+                        on_delete={delete_flashcard.clone()}
+                        on_next={next_card.clone()}
+                    />
+                }
             </StudyPanel>
 
             <KnownCardsTable
