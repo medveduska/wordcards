@@ -19,6 +19,7 @@ pub struct FlashcardViewProps {
     pub on_exercise_input: Callback<InputEvent>,
     pub on_exercise_keydown: Callback<KeyboardEvent>,
     pub on_check_answer: Callback<()>,
+    pub alternative_action: Option<(String, Callback<MouseEvent>)>,
     pub exercise_feedback: Option<String>,
     pub exercise_feedback_class: Option<&'static str>,
     pub exercise_pinyin: Option<String>,
@@ -56,6 +57,9 @@ pub fn flashcard_view(props: &FlashcardViewProps) -> Html {
                 </button>
                 if let Some(feedback) = props.exercise_feedback.clone() {
                     <p class={feedback_classes}>{feedback}</p>
+                }
+                if let Some((label, action)) = &props.alternative_action {
+                    <button class="btn btn-secondary" onclick={action.clone()}>{label.clone()}</button>
                 }
                 if let Some(pinyin) = props.exercise_pinyin.clone() {
                     <p class="exercise-pinyin">{format!("Pinyin: {}", pinyin)}</p>

@@ -7,6 +7,8 @@ pub struct Flashcard {
     pub word: String,
     pub pinyin: Option<String>,
     pub translation: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub alternatives: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub example_sentence: Option<String>,
     #[serde(
@@ -54,6 +56,17 @@ impl Default for StudyDirection {
 pub enum StudyMode {
     Reveal,
     Exercise,
+    Matching,
+}
+
+impl StudyMode {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Reveal => "Flashcards",
+            Self::Exercise => "Exercise",
+            Self::Matching => "Matching",
+        }
+    }
 }
 
 impl Default for StudyMode {

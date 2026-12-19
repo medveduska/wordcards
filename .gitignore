@@ -2,3 +2,5 @@
 /flashcards/target/
 /flashcards/frontend/dist/
 requirenments/
+/words/
+.DS_Store

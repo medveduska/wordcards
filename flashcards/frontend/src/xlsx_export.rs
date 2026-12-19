@@ -108,6 +108,7 @@ mod tests {
     fn sample_cards() -> Vec<Flashcard> {
         vec![
             Flashcard {
+                alternatives: Vec::new(),
                 word: "你好".into(),
                 pinyin: Some("nǐ hǎo".into()),
                 translation: "Hello, friend & <welcome>".into(),
@@ -116,6 +117,7 @@ mod tests {
                 known: false,
             },
             Flashcard {
+                alternatives: Vec::new(),
                 word: "00123".into(),
                 pinyin: Some("".into()),
                 translation: "=1+1".into(),

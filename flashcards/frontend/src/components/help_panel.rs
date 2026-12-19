@@ -95,7 +95,7 @@ pub fn help_panel(props: &HelpPanelProps) -> Html {
                                 <p class="help-text">
                                     {"Click "}
                                     <em>{"Add your first card"}</em>
-                                    {" in an empty wordset, or Add a card in your current wordset, to enter a word and an optional example sentence. Add New Flashcard is also available in Study Controls. Example sentences start hidden on every card; click or tap the Example sentence row to show or hide one."}
+                                    {" in an empty wordset, or Add a card in your current wordset, to enter a word and an optional example sentence. Add New Flashcard is also available in Flashcards and Exercise. Example sentences start hidden on every card; click or tap the Example sentence row to show or hide one."}
                                 </p>
                             </div>
                         </div>
@@ -105,6 +105,9 @@ pub fn help_panel(props: &HelpPanelProps) -> Html {
                             <div>
                                 <strong>{"Study"}</strong>
                                 <p class="help-text">
+                                    {"Choose Matching to practice up to 10 random unknown words with pinyin. Pick one tile from each column in any order. Each incorrect trio counts as one mistake. You can try as often as you like. Your time and mistake count appear when you finish. Playing leaves your Known list unchanged."}
+                                </p>
+                                <p class="help-text">
                                     {"Click the flashcard to reveal the next stage: \
                                     character → pinyin → translation (or reversed). \
                                     Mark a card as "}
@@ -113,11 +116,11 @@ pub fn help_panel(props: &HelpPanelProps) -> Html {
                                     or use "}
                                     <em>{"Randomize"}</em>
                                     {" to shuffle the order. You can also switch to "}
-                                    <em>{"Exercise Mode"}</em>
-                                    {" from Study Controls to type an answer instead of flipping stages. \
+                                    <em>{"Exercise"}</em>
+                                    {" in the mode selector to type an answer instead of flipping stages. \
                                     After pressing Enter or "}
                                     <em>{"Check"}</em>
-                                    {", the card highlights green or red, shows the correct answer if needed, and reveals pinyin when available. Use Fullscreen in the Flashcards section for focused practice; press Esc or Exit fullscreen to return."}
+                                    {", the card highlights green or red, shows the correct answer if needed, and reveals pinyin when available. Separate English answers with semicolons in the translation. If another answer fits, choose Also accept to remember it for this card. Check that answer again and choose Forget to remove it. Full JSON backups include these answers. CSV and XLSX keep the original translations. Use Fullscreen in the Flashcards section for focused practice; press Esc or Exit fullscreen to return."}
                                 </p>
                             </div>
                         </div>

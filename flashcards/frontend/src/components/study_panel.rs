@@ -4,6 +4,7 @@ use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct StudyPanelProps {
+    pub title: &'static str,
     pub children: Children,
 }
 
@@ -40,8 +41,8 @@ pub fn study_panel(props: &StudyPanelProps) -> Html {
                 }
                 if event.key() == "Tab" {
                     if let Some(element) = key_panel.cast::<Element>() {
-                        if let Ok(controls) =
-                            element.query_selector_all("button, input, summary, a[href]")
+                        if let Ok(controls) = element
+                            .query_selector_all("button:not(:disabled), input, summary, a[href]")
                         {
                             let first = controls.item(0);
                             let last = controls.item(controls.length().saturating_sub(1));
@@ -111,9 +112,9 @@ pub fn study_panel(props: &StudyPanelProps) -> Html {
 
     html! {
         <section ref={panel} class={classes!("unknown-panel", "panel", expanded.then_some("study-expanded"))}
-            aria-label="Flashcards">
+            aria-label={props.title}>
             <div class="study-panel-heading">
-                <h3 class="panel-title">{"Flashcards"}</h3>
+                <h3 class="panel-title">{props.title}</h3>
                 <button ref={toggle} type="button" class="btn btn-secondary btn-small"
                     onclick={on_toggle} aria-pressed={expanded.to_string()}
                     title={if *expanded { "Exit fullscreen (Esc)" } else { "Study in fullscreen" }}>

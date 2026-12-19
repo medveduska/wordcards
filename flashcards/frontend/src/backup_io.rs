@@ -108,6 +108,7 @@ mod tests {
     fn sample_state() -> PersistedState {
         PersistedState {
             flashcards: vec![Flashcard {
+                alternatives: vec!["hi".into()],
                 word: "你好".to_string(),
                 pinyin: Some("nǐ hǎo".to_string()),
                 translation: "hello".to_string(),

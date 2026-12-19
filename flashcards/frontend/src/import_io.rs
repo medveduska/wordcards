@@ -149,6 +149,7 @@ pub fn validate_row(
         ));
     }
     Ok(Flashcard {
+        alternatives: Vec::new(),
         word: fields[0].to_string(),
         pinyin: Some(fields[1].to_string()),
         translation: fields[2].to_string(),
